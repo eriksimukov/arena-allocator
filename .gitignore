@@ -1,3 +1,4 @@
 *.o
 arena
 a.out
+*.swp
