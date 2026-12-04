@@ -1,6 +1,7 @@
 /* Code for arena funcs */
 
 #include <stdlib.h>
+#include <stdint.h>
 #include "arena.h"
 
 int arena_init(Arena *a, size_t capacity) {
@@ -13,16 +14,21 @@ int arena_init(Arena *a, size_t capacity) {
     return 0;
 }
 
-void *arena_alloc(Arena *a, size_t size) {
-    unsigned char *p;
+void *arena_alloc(Arena *a, size_t size, size_t align) {
+    if (align == 0 || (align & (align - 1)) != 0)
+        return NULL;
 
-    if (a->capacity - a->offset < size)
+    unsigned char *current = a->base + a->offset;
+    uintptr_t bitcurrent = (uintptr_t)current;
+    uintptr_t aligned = (bitcurrent + (align - 1)) & ~(align - 1);
+    uintptr_t padding = aligned - bitcurrent;
+
+    if (a->capacity - a->offset < size + padding)
         return NULL;
     
-    p = a->base + a->offset;
-    a->offset += size;
+    a->offset += size + padding;
 
-    return p;
+    return (unsigned char *)aligned;
 }
 
 void arena_reset(Arena *a) {

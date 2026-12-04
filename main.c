@@ -13,28 +13,29 @@ int main(void) {
     }
     printf("arena_init returned %d\n", init_return);
 
-    int *x = arena_alloc(&a, sizeof(int));
+    int *x = arena_alloc(&a, sizeof(int), _Alignof(int));
     printf("%p\n", (void *)x);
     *x = 67;
     printf("%d\n", *x);
 
-    char *str = arena_alloc(&a, sizeof(char) * 10);
+    char *str = arena_alloc(&a, sizeof(char) * 10, _Alignof(char));
     printf("%p\n", (void *)str);
     strcpy(str, "testarray");
     printf("%s\n", str);
 
-    double *test = arena_alloc(&a, sizeof(double));
+    double *test = arena_alloc(&a, sizeof(double), _Alignof(double));
+    printf("%p\n", (void *)test);
     *test = 6.7;
     printf("%f\n", *test);
 
-    while (arena_alloc(&a, 8) != NULL)
+    while (arena_alloc(&a, 8, 8) != NULL)
         count++;
 
     printf("could allocate %d times before alloc returned NULL.\n", count);
 
     arena_reset(&a);
 
-    int *y = arena_alloc(&a, sizeof(int));
+    int *y = arena_alloc(&a, sizeof(int), _Alignof(int));
     printf("%p\n", (void *)y);
 
     arena_destroy(&a);
